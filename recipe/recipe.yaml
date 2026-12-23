@@ -1,0 +1,60 @@
+schema_version: 1
+
+context:
+  name: dotenv
+  version: "3.2.0"
+  ruby_min: "3.3"
+
+package:
+  name: rb-dotenv
+  version: ${{ version }}
+
+source:
+  url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+  sha256: e375b83121ea7ca4ce20f214740076129ab8514cd81378161f11c03853fe619d
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies -n $PREFIX/bin ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+
+tests:
+  - package_contents:
+      files:
+        - share/rubygems/gems/${{ name }}-${{ version }}/lib/dotenv.rb
+        - bin/dotenv
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+  - script:
+      - ruby -r dotenv -e 'exit 0'
+      - dotenv --help
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - ruby -r dotenv -e 'exit 0'
+      - dotenv --help
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://rubygems.org/gems/dotenv
+  license: MIT
+  license_file: ${{ name }}-${{ version }}/LICENSE
+  summary: Ruby gem to load environment variables from `.env`
+  documentation: https://www.rubydoc.info/gems/dotenv
+  repository: https://github.com/bkeepers/dotenv
+
+extra:
+  recipe-maintainers:
+    - sodre
+    - mxr-conda
+    - conda-forge/ruby
